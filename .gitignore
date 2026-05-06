@@ -1,0 +1,38 @@
+# --- Laravel Core (backend/) ---
+backend/vendor/
+backend/public/storage
+backend/public/hot
+backend/storage/*.key
+backend/storage/logs/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/storage/framework/cache/data/*
+backend/.phpunit.result.cache
+backend/auth.json
+backend/.phpunit.cache
+
+# --- Next.js & Node Core ---
+node_modules/
+/.next/
+/out/
+/.pnpm-store
+next-env.d.ts
+.vercel
+
+# --- Build Assets & Compilers ---
+/public/build
+/dist
+*.tsbuildinfo
+.lock-wscript
+
+# --- Logs & Debugging ---
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# --- OS & IDE Specific ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
