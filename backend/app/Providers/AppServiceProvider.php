@@ -14,7 +14,6 @@ class AppServiceProvider extends ServiceProvider
                 apiUrl:        (string) config('services.exchange.url'),
                 base:          (string) config('services.exchange.base'),
                 targets:       (array)  config('services.exchange.targets'),
-                refreshHours:  (int)    config('services.exchange.refresh_hours', 24),
             );
         });
     }

@@ -16,7 +16,6 @@ class ExchangeRateService
         private readonly string $base,
         /** @var array<int,string> */
         private readonly array $targets,
-        private readonly int $refreshHours = 24,
     ) {
     }
 
@@ -80,20 +79,23 @@ class ExchangeRateService
     }
 
     /**
-     * DB bossa veya en taze kayit refreshHours saatten eski ise fetchAndStore() cagirir.
-     * Hata olursa logla ve mevcut datayi kullanmaya devam et — uygulama akisini bozma.
+     * Sistem gunu icin DB'de kayit varsa (rate_date=bugun veya bugun fetch
+     * edilmis) hicbir sey yapma, yoksa TCMB'den cek. fetched_at kontrolu
+     * sayesinde TCMB henuz bugunun kurunu yayinlamadiysa (XML'de Tarih=dun)
+     * bir kez yazip duruyoruz; her istekte TCMB'ye gitmiyoruz.
      */
     public function ensureFresh(): void
     {
-        $latest = ExchangeRate::query()
+        $today = Carbon::today();
+
+        $hasToday = ExchangeRate::query()
             ->where('base_currency', $this->base)
-            ->orderByDesc('fetched_at')
-            ->value('fetched_at');
+            ->where(fn ($q) => $q
+                ->whereDate('rate_date', $today)
+                ->orWhereDate('fetched_at', $today))
+            ->exists();
 
-        $stale = $latest === null
-            || Carbon::parse($latest)->lt(now()->subHours($this->refreshHours));
-
-        if (! $stale) {
+        if ($hasToday) {
             return;
         }
 
