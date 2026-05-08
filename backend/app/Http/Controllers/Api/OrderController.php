@@ -167,10 +167,22 @@ class OrderController extends Controller
         $oldStatus = $order->status;
 
         DB::transaction(function () use ($order, $newStatus, $oldStatus) {
-            // iptal'e gecis: stok geri yukle (zaten iptal degilse)
-            if ($newStatus === Order::STATUS_CANCELLED && $oldStatus !== Order::STATUS_CANCELLED) {
+            $toCancelled   = $newStatus === Order::STATUS_CANCELLED && $oldStatus !== Order::STATUS_CANCELLED;
+            $fromCancelled = $oldStatus === Order::STATUS_CANCELLED && $newStatus !== Order::STATUS_CANCELLED;
+
+            if ($toCancelled) {
+                // iptal'e gecis: stok geri yukle
                 foreach ($order->items as $item) {
                     $item->product()->increment('stock', $item->quantity);
+                }
+            } elseif ($fromCancelled) {
+                // iptal'den geri donus: stok yeniden dus (yetersizse 422)
+                foreach ($order->items as $item) {
+                    $product = $item->product()->lockForUpdate()->first();
+                    if ($product->stock < $item->quantity) {
+                        abort(422, "Yetersiz stok: {$product->name} (mevcut: {$product->stock}, gereken: {$item->quantity})");
+                    }
+                    $product->decrement('stock', $item->quantity);
                 }
             }
 
