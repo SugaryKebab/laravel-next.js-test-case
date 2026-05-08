@@ -23,7 +23,7 @@ class OrderController extends Controller
      * @OA\Get(
      *     path="/api/orders",
      *     tags={"Orders"},
-     *     summary="Kullanicinin tum siparisleri (sayfalanmis)",
+     *     summary="Siparisler (sayfalanmis). Admin: tum kullanicilarin siparisleri. Normal user: kendi siparisleri.",
      *     security={{"bearerAuth":{}}},
      *     @OA\Response(response=200, description="OK", @OA\JsonContent(
      *         @OA\Property(property="data", type="array", @OA\Items(ref="#/components/schemas/Order"))
@@ -33,13 +33,17 @@ class OrderController extends Controller
      */
     public function index(): JsonResponse
     {
-        $orders = Order::query()
-            ->where('user_id', auth('api')->id())
-            ->with('items.product')
-            ->orderByDesc('id')
-            ->paginate(15);
+        $user = auth('api')->user();
 
-        return response()->json($orders);
+        $query = Order::query()
+            ->with(['items.product', 'user:id,name,email,role'])
+            ->orderByDesc('id');
+
+        if (! $user->isAdmin()) {
+            $query->where('user_id', $user->id);
+        }
+
+        return response()->json($query->paginate(15));
     }
 
     /**
@@ -159,7 +163,19 @@ class OrderController extends Controller
             'status' => ['required', Rule::in(Order::STATUSES)],
         ]);
 
-        $order->update(['status' => $data['status']]);
+        $newStatus = $data['status'];
+        $oldStatus = $order->status;
+
+        DB::transaction(function () use ($order, $newStatus, $oldStatus) {
+            // iptal'e gecis: stok geri yukle (zaten iptal degilse)
+            if ($newStatus === Order::STATUS_CANCELLED && $oldStatus !== Order::STATUS_CANCELLED) {
+                foreach ($order->items as $item) {
+                    $item->product()->increment('stock', $item->quantity);
+                }
+            }
+
+            $order->update(['status' => $newStatus]);
+        });
 
         return response()->json($order->fresh());
     }
@@ -197,7 +213,13 @@ class OrderController extends Controller
 
     private function authorizeOrder(Order $order): void
     {
-        if ($order->user_id !== auth('api')->id()) {
+        $user = auth('api')->user();
+
+        if ($user->isAdmin()) {
+            return;
+        }
+
+        if ($order->user_id !== $user->id) {
             abort(403, 'Bu siparise erisim yok');
         }
     }

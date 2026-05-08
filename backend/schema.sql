@@ -10,7 +10,8 @@ CREATE TABLE users (
     id              INT AUTO_INCREMENT PRIMARY KEY,
     name            VARCHAR(100) NOT NULL,
     email           VARCHAR(150) NOT NULL UNIQUE,
-    password_hash   VARCHAR(255) NOT NULL,
+    password        VARCHAR(255) NOT NULL,             -- bcrypt hash
+    role            ENUM('admin','user') NOT NULL DEFAULT 'user',
     created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
@@ -83,6 +84,7 @@ CREATE TABLE exchange_rates (
 ) ENGINE=InnoDB;
 
 -- Indeksler
+CREATE INDEX idx_users_role        ON users(role);
 CREATE INDEX idx_products_active   ON products(is_active);
 CREATE INDEX idx_orders_user       ON orders(user_id);
 CREATE INDEX idx_orders_status     ON orders(status);
