@@ -1,0 +1,34 @@
+# Next.js + Node
+/node_modules
+/.pnp
+.pnp.js
+.yarn/install-state.gz
+
+# Build artifaktlari
+/.next/
+/out/
+/build
+/dist
+
+# Test
+/coverage
+
+# TypeScript build cache
+*.tsbuildinfo
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# IDE / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Vercel
+.vercel
+
+# .env DAHIL EDILECEK (kullanici istegi) — production icin .env.local'i ignore etmek guvenli olur
