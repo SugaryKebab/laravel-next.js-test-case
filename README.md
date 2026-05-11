@@ -8,6 +8,11 @@
 
 <img width="1917" height="940" alt="Screenshot 2026-05-11 075732" src="https://github.com/user-attachments/assets/7a35c4a8-38b3-4b65-997e-1c2a241f385c" />
 <img width="1918" height="946" alt="Screenshot 2026-05-11 075749" src="https://github.com/user-attachments/assets/8333e991-333d-4123-8d9a-7d84fd45640a" />
+
+<img width="1918" height="943" alt="ürün ekleme" src="https://github.com/user-attachments/assets/5ca39b6f-5534-4af5-b6e6-8b60806add0b" />
+<img width="1915" height="945" alt="sipariş güncelleme" src="https://github.com/user-attachments/assets/b328d43c-4460-4203-bc14-78dffeb279e6" />
+
+
 ## İçindekiler
 
 1. [Mimari](#mimari)
