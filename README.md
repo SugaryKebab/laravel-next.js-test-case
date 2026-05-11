@@ -1,9 +1,9 @@
-
 # E-Ticaret
 
 Üç katmanlı bir e-ticaret uygulaması: **Laravel JWT REST API** + **Next.js proxy katmanı** + **Next.js & Tailwind frontend**. Para birimi dönüşümleri için TCMB günlük XML feed'i kullanılır.
 
 ---
+
 <img width="1917" height="947" alt="Screenshot 2026-05-11 075717" src="https://github.com/user-attachments/assets/3348412c-c5a5-4359-8086-a016ac4df046" />
 
 <img width="1917" height="940" alt="Screenshot 2026-05-11 075732" src="https://github.com/user-attachments/assets/7a35c4a8-38b3-4b65-997e-1c2a241f385c" />
@@ -133,6 +133,7 @@ lara/
 ---
 
 ## Veritabanı şeması
+
  <img width="959" height="871" alt="Screenshot 2026-05-11 080006" src="https://github.com/user-attachments/assets/563c6546-3da9-44c4-8b14-b9cfc44bd74d" />
 
 ### `users`
@@ -375,8 +376,10 @@ cp .env.example .env
 php artisan key:generate
 php artisan jwt:secret
 
-# MySQL veritabanı oluştur
+# MySQL veritabanı oluştur (şifresizse aşağıdaki komutu kullan)
 mysql -u root -p -e "CREATE DATABASE eticaret CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+
+# ⚠ Devam etmeden önce backend/.env dosyasını aç ve DB ayarlarını YAP (aşağıya bak)
 
 # Şema + seed
 php artisan migrate --seed
@@ -387,6 +390,41 @@ php artisan rates:fetch
 # Swagger dokümantasyonu üret
 php artisan l5-swagger:generate
 ```
+
+#### `backend/.env` — Detaylı Konfigürasyon
+
+`.env.example`'i `.env` olarak kopyaladıktan sonra aşağıdaki bölümleri **kendi makinene göre** düzenle.
+
+##### 🔴 Veritabanı (zorunlu — yanlış girersen `migrate` patlar)
+
+```dotenv
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=eticaret
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+| Değişken        | Ne yazmalı?           | Notlar                                                                                                                                                                                                |
+| --------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DB_CONNECTION` | `mysql`               | MySQL kullandığımız için sabit. PostgreSQL kullanmak istersen `pgsql` + sürücü kurulumu gerekir.                                                                                                      |
+| `DB_HOST`       | Genelde `127.0.0.1`   | MySQL aynı makinede çalışıyorsa `127.0.0.1` veya `localhost`. **Docker MySQL** kullanıyorsan container adı veya `host.docker.internal`. Uzak sunucuda ise sunucu IP/hostname.                         |
+| `DB_PORT`       | `3306`                | MySQL'in varsayılan portu. Laragon başka port kullanıyorsa değiştir (Laragon UI'da Tools → MySQL Port'tan bakılabilir).                                                                               |
+| `DB_DATABASE`   | `eticaret`            | Yukarıdaki `CREATE DATABASE` komutuyla oluşturulan veritabanı adı. Farklı isim verdiysen burayı da uydur.                                                                                             |
+| `DB_USERNAME`   | `root` (lokalde)      | Production'da **asla root kullanma** — sadece bu veritabanına yetkili ayrı bir kullanıcı aç.                                                                                                          |
+| `DB_PASSWORD`   | Boş veya kendi şifren | **Laragon'un default'u boş.** XAMPP/MAMP'te de genelde boş. Kendi MySQL'in için şifre belirlediysen burayı doldur. Boşsa `=` işaretinden sonra hiçbir şey yazma (boşluk bile bırakma): `DB_PASSWORD=` |
+
+**Bağlantıyı sınamak için:**
+
+```bash
+php artisan migrate:status
+# Hata almazsan bağlantı OK. "Access denied" → şifre/kullanıcı yanlış.
+# "Unknown database" → DB oluşturulmamış (yukarıdaki CREATE komutunu çalıştır).
+# "Connection refused" → MySQL servisi çalışmıyor (Laragon'u başlat).
+```
+
+---
 
 > **MySQL şifresi varsa:** `.env`'deki `DB_PASSWORD=` satırına yazmayı unutma. Yukarıdaki `mysql -u root -p ...` komutu da `-p` ile şifreyi soracak. Laragon'un default'u boş şifredir; senin kurulumun farklıysa kontrol et.
 
@@ -407,6 +445,20 @@ cd frontend
 npm install
 cp .env.local.example .env.local
 ```
+
+#### `frontend/.env.local` — Detaylı Konfigürasyon
+
+```dotenv
+# Proxy katmanının URL'i. SADECE sunucu tarafında (next.config.mjs rewrites)
+# kullanılır — browser bu değeri görmez. NEXT_PUBLIC_ prefix'i YOK, kasıtlı.
+PROXY_URL=http://127.0.0.1:3000
+```
+
+| Değişken    | Ne zaman değiştirilir?                                                     |
+| ----------- | -------------------------------------------------------------------------- |
+| `PROXY_URL` | Proxy farklı portta/hostta çalışıyorsa veya production'da deploy ettiysen. |
+
+> **`NEXT_PUBLIC_` prefix'i niye yok?** Çünkü bu URL'in browser bundle'ına dahil olmasını istemiyoruz. Test case'in "backend URL sızmamalı" kuralı gereği proxy URL'i bile sadece server-side rewrite mantığında kullanılıyor.
 
 ### Windows SSL notu
 
