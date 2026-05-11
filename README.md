@@ -1,9 +1,13 @@
+
 # E-Ticaret Monorepo
 
 Üç katmanlı bir e-ticaret uygulaması: **Laravel JWT REST API** + **Next.js proxy katmanı** + **Next.js & Tailwind frontend**. Para birimi dönüşümleri için TCMB günlük XML feed'i kullanılır.
 
 ---
+<img width="1917" height="947" alt="Screenshot 2026-05-11 075717" src="https://github.com/user-attachments/assets/3348412c-c5a5-4359-8086-a016ac4df046" />
 
+<img width="1917" height="940" alt="Screenshot 2026-05-11 075732" src="https://github.com/user-attachments/assets/7a35c4a8-38b3-4b65-997e-1c2a241f385c" />
+<img width="1918" height="946" alt="Screenshot 2026-05-11 075749" src="https://github.com/user-attachments/assets/8333e991-333d-4123-8d9a-7d84fd45640a" />
 ## İçindekiler
 
 1. [Mimari](#mimari)
@@ -129,8 +133,7 @@ lara/
 ---
 
 ## Veritabanı şeması
-
-7 tablo. Tüm metin alanları `utf8mb4_unicode_ci`, motor InnoDB.
+ <img width="959" height="871" alt="Screenshot 2026-05-11 080006" src="https://github.com/user-attachments/assets/563c6546-3da9-44c4-8b14-b9cfc44bd74d" />
 
 ### `users`
 
