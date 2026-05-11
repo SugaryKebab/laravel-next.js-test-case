@@ -1,5 +1,5 @@
 
-# E-Ticaret Monorepo
+# E-Ticaret
 
 Üç katmanlı bir e-ticaret uygulaması: **Laravel JWT REST API** + **Next.js proxy katmanı** + **Next.js & Tailwind frontend**. Para birimi dönüşümleri için TCMB günlük XML feed'i kullanılır.
 
